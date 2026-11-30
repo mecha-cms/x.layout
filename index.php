@@ -40,7 +40,7 @@ namespace x\layout {
     }
     function get() {
         \extract(\lot());
-        $content = \Hook::fire('route', [null, $link->path, $link->query, $link->hash]);
+        $content = \Hook::hit('route', [null, $link->path, $link->query, $link->hash]);
         if (\is_array($content) || \is_object($content)) {
             if (!$error = \error_get_last()) {
                 \type('application/json');
@@ -69,11 +69,11 @@ namespace x\layout {
             ]);
         }
         if (\is_object($content)) {
-            if (null !== ($r = \Layout::get($content->key ?? 'index', $content->lot, $content->status))) {
+            if (null !== ($r = \Layout::get($content->view ?? 'index', $content->lot, $content->status))) {
                 $content = $r;
             }
         }
-        echo \Hook::fire('content', [$content]);
+        echo \Hook::hit('content', [$content]);
         \ob_end_flush();
         // <https://www.php.net/manual/en/function.ob-get-length.php#59294>
         \header('content-length: ' . \ob_get_length());
@@ -110,7 +110,7 @@ namespace x\layout\get {
                     foreach ($v as $kk => $vv) {
                         // Full path, no change!
                         if (
-                            0 === \strpos($kk, \PATH) ||
+                            0 === \strpos($kk, \PATH . \D) ||
                             0 === \strpos($kk, '//') ||
                             false !== \strpos($kk, '://')
                         ) {

@@ -2,13 +2,13 @@
 
 class Layout extends Proxy {
 
-    protected static $of;
+    protected static $views;
 
     public function __construct(array $lot) {
         foreach ($lot as $k => $v) {
             $this->{$k} = $v;
         }
-        if ($name = State::get('x.layout.name')) {
+        if (is_string($name = State::get('x.layout.name')) && "" !== ($name = basename($name)) && '.' !== $name && '..' !== $name) {
             $this->name = $name;
         }
     }
@@ -30,23 +30,23 @@ class Layout extends Proxy {
         return self::get($kin, ...$lot);
     }
 
-    public static function get($key, array $lot = [], ?int $status = null) {
-        if (!$value = self::of($key)) {
+    public static function get($view, array $lot = [], ?int $status = null) {
+        if (!$value = self::has($view)) {
             return null;
         }
         if (isset($status) && !headers_sent()) {
             status($status);
         }
         if (is_callable($value)) {
-            return call_user_func($value, $key, $lot, $status);
+            return call_user_func($value, $view, $lot, $status);
         }
         if (is_file($value)) {
             $lot['layout'] = new static([
-                'key' => $key,
                 'lot' => $lot,
                 'name' => strstr(substr($value, strlen(LOT . D . 'y' . D)), D, true),
                 'path' => $value,
-                'status' => $status
+                'status' => $status,
+                'view' => $view
             ]);
             return (static function ($lot) {
                 ob_start();
@@ -58,63 +58,66 @@ class Layout extends Proxy {
         return null;
     }
 
-    public static function of($key) {
-        if ($path = self::path($key)) {
+    public static function has($view) {
+        if ($path = self::path($view)) {
             return $path;
         }
-        if (is_array($key)) {
-            foreach ($key as $k) {
-                if (null !== ($r = self::of($k))) {
+        if (is_array($view)) {
+            foreach ($view as $k) {
+                if (false !== ($r = self::has($k))) {
                     return $r;
                 }
             }
-            return null;
+            return false;
         }
         $c = static::class;
-        foreach (step(strtr($key, D, '/'), '/') as $k) {
-            if (is_callable($r = self::$of[$c][1][$k] ?? 0) && !isset(self::$of[$c][0][$k])) {
+        foreach (step(strtr($view, D, '/'), '/') as $k) {
+            if (is_callable($r = self::$views[$c][1][$k] ?? 0) && !isset(self::$views[$c][0][$k])) {
                 return $r;
             }
         }
-        return null;
+        return false;
     }
 
-    public static function path($key) {
+    public static function path($view) {
         $c = static::class;
         $path = LOT . D . 'y';
-        if (is_string($key)) {
+        if (is_string($view)) {
             // Full path, be quick!
-            if (0 === strpos($key, PATH) && is_file($key)) {
-                return $key;
+            if (0 === strpos($view = strtr($view, '/', D), PATH . D) && is_file($view)) {
+                return $view;
             }
-            $key = strtr($key, D, '/');
+            $view = strtr($view, D, '/');
             // Added by the `Layout::set()`
-            if (isset(self::$of[$c][1][$key]) && is_string(self::$of[$c][1][$key]) && !isset(self::$of[$c][0][$key])) {
-                return exist(self::$of[$c][1][$key], 1) ?: null;
+            if (isset(self::$views[$c][1][$view]) && is_string(self::$views[$c][1][$view]) && !isset(self::$views[$c][0][$view])) {
+                return exist(self::$views[$c][1][$view], 1) ?: null;
             }
             // Guessing…
-            $keys = array_unique(array_values(step($key, '/')));
+            $views = array_unique(array_values(step($view, '/')));
         } else {
-            $keys = (array) $key;
+            $views = (array) $view;
         }
         // I’m planning to add an ability to manually set the active layout via state to allow user(s) to load different
         // layout(s) based on certain condition(s). User(s) can install multiple layout(s) in the `.\lot\y` folder and
         // name their `index.php` as `.index.php` so that it won’t be recognized as the active layout. Then, a state
-        // value can determine which inactive layout should be recognized as the active layout.
-        if ($active = State::get('x.layout.name')) {
+        // value can determine which in-active layout should be recognized as the active layout.
+        if (!is_string($name = State::get('x.layout.name')) || "" === ($name = basename($name)) || '.' === $name || '..' === $name) {
+            $name = "";
+        }
+        if ("" !== $name) {
             // Force to load `.index.php` file as if it were `index.php`
-            if (is_file($f = $path . D . $active . D . '.index.php')) {
+            if (is_file($f = $path . D . $name . D . '.index.php')) {
                 require $f;
             }
         }
         $files = [];
-        foreach ($keys as $key) {
-            if (!is_string($key)) {
+        foreach ($views as $view) {
+            if (!is_string($view)) {
                 continue;
             }
-            $key = strtr($key, '/', D);
-            if ($active) {
-                $files[] = $path . D . $active . D . $key . '.phtml';
+            $view = strtr($view, '/', D);
+            if ("" !== $name) {
+                $files[] = $path . D . $name . D . $view . '.phtml';
                 continue;
             }
             // Iterate over the `.\lot\y` folder to find “active” layout(s)
@@ -122,45 +125,45 @@ class Layout extends Proxy {
                 if (!is_file($k . D . 'index.php')) {
                     continue;
                 }
-                $files[] = $k . D . $key . '.phtml';
+                $files[] = $k . D . $view . '.phtml';
             }
         }
         return exist($files) ?: null;
     }
 
-    public static function let($key = null) {
-        if (is_array($key)) {
-            foreach ($key as $v) {
+    public static function let($view = null) {
+        if (is_array($view)) {
+            foreach ($view as $v) {
                 self::let($v);
             }
-        } else if (isset($key)) {
+        } else if (isset($view)) {
             $c = static::class;
-            $key = strtr($key, D, '/');
-            self::$of[$c][0][$key] = 1;
-            unset(self::$of[$c][1][$key]);
+            $view = strtr($view, D, '/');
+            self::$views[$c][0][$view] = 1;
+            unset(self::$views[$c][1][$view]);
         } else {
-            self::$of[$c] = [];
+            self::$views[$c] = [];
         }
     }
 
-    public static function set($key, $value) {
-        if (is_array($key)) {
-            foreach ($key as $k => $v) {
+    public static function set($view, $value) {
+        if (is_array($view)) {
+            foreach ($view as $k => $v) {
                 self::set($k, $v);
             }
         } else {
             $c = static::class;
-            $key = strtr($key, D, '/');
-            if (!isset(self::$of[$c][0][$key])) {
-                self::$of[$c][1][$key] = $value;
+            $view = strtr($view, D, '/');
+            if (!isset(self::$views[$c][0][$view])) {
+                self::$views[$c][1][$view] = $value;
             }
         }
     }
 
-    public $key;
     public $lot;
     public $name;
     public $path;
     public $status;
+    public $view;
 
 }
