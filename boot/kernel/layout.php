@@ -43,7 +43,7 @@ class Layout extends Proxy {
         if (is_file($value)) {
             $lot['layout'] = new static([
                 'lot' => $lot,
-                'name' => strstr(substr($value, strlen(LOT . D . 'y' . D)), D, true),
+                'name' => strstr(substr($value, strlen(dirname(__DIR__, 4) . D . 'y' . D)), D, true),
                 'path' => $value,
                 'status' => $status,
                 'view' => $view
@@ -81,7 +81,7 @@ class Layout extends Proxy {
 
     public static function path($view) {
         $c = static::class;
-        $path = LOT . D . 'y';
+        $path = dirname(__DIR__, 4) . D . 'y';
         if (is_string($view)) {
             // Full path, be quick!
             if (0 === strpos($view = strtr($view, '/', D), PATH . D) && is_file($view)) {
@@ -98,7 +98,7 @@ class Layout extends Proxy {
             $views = (array) $view;
         }
         // I’m planning to add an ability to manually set the active layout via state to allow user(s) to load different
-        // layout(s) based on certain condition(s). User(s) can install multiple layout(s) in the `.\lot\y` folder and
+        // layout(s) based on certain condition(s). User(s) can install multiple layout(s) in the `.\boot\y` folder and
         // name their `index.php` as `.index.php` so that it won’t be recognized as the active layout. Then, a state
         // value can determine which in-active layout should be recognized as the active layout.
         if (!is_string($name = State::get('x.layout.name')) || "" === ($name = basename($name)) || '.' === $name || '..' === $name) {
@@ -120,7 +120,7 @@ class Layout extends Proxy {
                 $files[] = $path . D . $name . D . $view . '.phtml';
                 continue;
             }
-            // Iterate over the `.\lot\y` folder to find “active” layout(s)
+            // Iterate over the `.\boot\y` folder to find “active” layout(s)
             foreach (g($path, 0) as $k => $v) {
                 if (!is_file($k . D . 'index.php')) {
                     continue;

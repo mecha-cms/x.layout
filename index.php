@@ -104,7 +104,7 @@ namespace x\layout\get {
             return;
         }
         foreach (\lot('Y')[1] ?? [] as $index) {
-            // Detect relative asset path to the `.\lot\y\*` folder
+            // Detect relative asset path to the `.\boot\y\*` folder
             if ($assets = \Asset::get()) {
                 foreach ($assets as $k => $v) {
                     foreach ($v as $kk => $vv) {
