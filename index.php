@@ -103,7 +103,7 @@ namespace x\layout\get {
         if (!\class_exists("\\Asset")) {
             return;
         }
-        foreach (\lot('Y')[1] ?? [] as $index) {
+        foreach (\lot('Y')[1] ?? [] as $name) {
             // Detect relative asset path to the `.\boot\y\*` folder
             if ($assets = \Asset::get()) {
                 foreach ($assets as $k => $v) {
@@ -116,7 +116,7 @@ namespace x\layout\get {
                         ) {
                             continue;
                         }
-                        if ($path = \Asset::path(\dirname($index) . \D . $kk)) {
+                        if ($path = \Asset::path(\PATH . \D . 'boot' . \D . 'y' . \D . $name . \D . $kk)) {
                             \Asset::let($kk);
                             \Asset::set($path, $vv['stack'], $vv[2]);
                         }
