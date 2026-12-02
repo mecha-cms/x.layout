@@ -58,7 +58,7 @@ namespace x\layout {
             $content = new \Layout(\array_is_list($content) ? [
                 'lot' => $content[1] ?? [],
                 'status' => $content[0] ?? 403
-            ] : \array_replace([
+            ] : \patch([
                 'lot' => [],
                 'status' => 403
             ], $content));
