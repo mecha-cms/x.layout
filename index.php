@@ -97,33 +97,3 @@ namespace x\layout\content {
     }
     \Hook::set('content', __NAMESPACE__ . "\\state", 0);
 }
-
-namespace x\layout\get {
-    function asset() {
-        if (!\class_exists("\\Asset")) {
-            return;
-        }
-        foreach (\lot('Y')[1] ?? [] as $name) {
-            // Detect relative asset path to the `.\boot\y\*` folder
-            if ($assets = \Asset::get()) {
-                foreach ($assets as $k => $v) {
-                    foreach ($v as $kk => $vv) {
-                        // Full path, no change!
-                        if (
-                            0 === \strpos($kk, \PATH . \D) ||
-                            0 === \strpos($kk, '//') ||
-                            false !== \strpos($kk, '://')
-                        ) {
-                            continue;
-                        }
-                        if ($path = \Asset::path(\PATH . \D . 'boot' . \D . 'y' . \D . $name . \D . $kk)) {
-                            \Asset::let($kk);
-                            \Asset::set($path, $vv['stack'], $vv[2]);
-                        }
-                    }
-                }
-            }
-        }
-    }
-    \Hook::set('get', __NAMESPACE__ . "\\asset", 0);
-}
