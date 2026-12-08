@@ -8,8 +8,8 @@ class Layout extends Proxy {
         foreach ($lot as $k => $v) {
             $this->{$k} = $v;
         }
-        if (is_string($name = State::get('x.layout.name')) && "" !== ($name = basename($name)) && '.' !== $name && '..' !== $name) {
-            $this->name = $name;
+        if (is_string($use = State::get('x.layout.use')) && "" !== ($use = basename($use)) && '.' !== $use && '..' !== $use) {
+            $this->use = $use;
         }
     }
 
@@ -43,9 +43,9 @@ class Layout extends Proxy {
         if (is_file($value)) {
             $lot['layout'] = new static([
                 'lot' => $lot,
-                'name' => strstr(substr($value, strlen(dirname(__DIR__, 4) . D . 'y' . D)), D, true),
                 'path' => $value,
                 'status' => $status,
+                'use' => strstr(substr($value, strlen(dirname(__DIR__, 4) . D . 'y' . D)), D, true),
                 'view' => $view
             ]);
             return (static function ($lot) {
@@ -101,12 +101,12 @@ class Layout extends Proxy {
         // layout(s) based on certain condition(s). User(s) can install multiple layout(s) in the `.\boot\y` folder and
         // name their `index.php` as `.index.php` so that it won’t be recognized as the active layout. Then, a state
         // value can determine which in-active layout should be recognized as the active layout.
-        if (!is_string($name = State::get('x.layout.name')) || "" === ($name = basename($name)) || '.' === $name || '..' === $name) {
-            $name = "";
+        if (!is_string($use = State::get('x.layout.use')) || "" === ($use = basename($use)) || '.' === $use || '..' === $use) {
+            $use = "";
         }
-        if ("" !== $name) {
+        if ("" !== $use) {
             // Force to load `.index.php` file as if it were `index.php`
-            if (is_file($f = $path . D . $name . D . '.index.php')) {
+            if (is_file($f = $path . D . $use . D . '.index.php')) {
                 require $f;
             }
         }
@@ -116,8 +116,8 @@ class Layout extends Proxy {
                 continue;
             }
             $view = strtr($view, '/', D);
-            if ("" !== $name) {
-                $files[] = $path . D . $name . D . $view . '.phtml';
+            if ("" !== $use) {
+                $files[] = $path . D . $use . D . $view . '.phtml';
                 continue;
             }
             // Iterate over the `.\boot\y` folder to find “active” layout(s)
@@ -161,9 +161,9 @@ class Layout extends Proxy {
     }
 
     public $lot;
-    public $name;
     public $path;
     public $status;
+    public $use;
     public $view;
 
 }
