@@ -121,11 +121,8 @@ class Layout extends Proxy {
                 continue;
             }
             // Iterate over the `.\boot\y` folder to find “active” layout(s)
-            foreach (g($path, 0) as $k => $v) {
-                if (!is_file($k . D . 'index.php') || '.' === basename($k)[0]) {
-                    continue;
-                }
-                $files[] = $k . D . $view . '.phtml';
+            foreach (glob($path . D . '*' . D . 'index.php', GLOB_NOESCAPE | GLOB_NOSORT) as $v) {
+                $files[] = dirname($v) . D . $view . '.phtml';
             }
         }
         return exist($files) ?: null;
