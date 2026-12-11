@@ -109,23 +109,21 @@ class Layout extends Proxy {
             if (is_file($f = $path . D . $use . D . '.index.php')) {
                 require $f;
             }
-        }
-        $files = [];
-        foreach ($views as $view) {
-            if (!is_string($view)) {
-                continue;
-            }
-            $view = strtr($view, '/', D);
-            if ("" !== $use) {
-                $files[] = $path . D . $use . D . $view . '.phtml';
-                continue;
-            }
-            // Iterate over the `.\boot\y` folder to find “active” layout(s)
-            foreach (glob($path . D . '*' . D . 'index.php', GLOB_NOESCAPE | GLOB_NOSORT) as $v) {
-                $files[] = dirname($v) . D . $view . '.phtml';
+            foreach ($views as $view) {
+                if (is_string($view) && ($file = exist($path . D . $use . D . $view . '.phtml', 1))) {
+                    return $file;
+                }
             }
         }
-        return exist($files) ?: null;
+        // Iterate over the `.\boot\y\*` folder to find “active” layout(s)
+        foreach (glob($path . D . '*' . D . 'index.php', GLOB_NOESCAPE | GLOB_NOSORT) as $v) {
+            foreach ($views as $view) {
+                if (is_string($view) && ($file = exist(dirname($v) . D . $view . '.phtml', 1))) {
+                    return $file;
+                }
+            }
+        }
+        return null;
     }
 
     public static function let($view = null) {
