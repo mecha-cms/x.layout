@@ -107,7 +107,10 @@ class Layout extends Proxy {
         if ("" !== $use) {
             // Force to load `.index.php` file as if it were `index.php`
             if (is_file($f = $path . D . $use . D . '.index.php')) {
-                require $f;
+                (static function ($f) {
+                    extract(lot(), EXTR_SKIP);
+                    require_once $f;
+                })($f);
             }
             foreach ($views as $view) {
                 if (is_string($view) && ($file = exist($path . D . $use . D . $view . '.phtml', 1))) {
