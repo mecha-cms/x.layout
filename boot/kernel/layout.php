@@ -106,7 +106,7 @@ class Layout extends Proxy {
         }
         if ("" !== $use) {
             // Force to load `.index.php` file as if it were `index.php`
-            if (is_file($f = $path . D . $use . D . '.index.php')) {
+            if (!headers_sent() && is_file($f = $path . D . $use . D . '.index.php')) {
                 (static function ($f) {
                     extract(lot(), EXTR_SKIP);
                     require_once $f;
