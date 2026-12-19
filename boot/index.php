@@ -4,10 +4,6 @@ function eat(?string $s = null) {
     return _eat($s ?? "");
 }
 
-function exist($path, $type = null) {
-    return _exist($path, $type);
-}
-
 function first($of) {
     if (is_object($of)) {
         return method_exists($of, 'first') ? $of->first() : ($of->first ?? null);
@@ -27,4 +23,12 @@ function layout(...$lot) {
         return Layout::get(...$lot);
     }
     return count($lot) < 2 ? Layout::get(...$lot) : Layout::set(...$lot);
+}
+
+function token(...$lot) {
+    return _token(...$lot);
+}
+
+function top(...$lot) {
+    return _top(...$lot);
 }
