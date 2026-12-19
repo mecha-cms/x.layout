@@ -44,7 +44,7 @@ namespace x\layout {
                 _type('application/json');
             }
             _status($error ? 400 : 200);
-            echo json_encode($content, JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_PRESERVE_ZERO_FRACTION | JSON_UNESCAPED_UNICODE);
+            echo To::JSON($content);
         } else {
             echo $content;
         }
