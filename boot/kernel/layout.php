@@ -8,7 +8,7 @@ class Layout extends Proxy {
         foreach ($lot as $k => $v) {
             $this->{$k} = $v;
         }
-        if (is_string($use = State::get('x.layout.use')) && "" !== ($use = basename($use)) && '.' !== $use && '..' !== $use) {
+        if (is_string($use = state('x.layout.use')) && "" !== ($use = basename($use)) && '.' !== $use && '..' !== $use) {
             $this->use = $use;
         }
     }
@@ -17,7 +17,7 @@ class Layout extends Proxy {
         if (parent::_($kin)) {
             return parent::__callStatic($kin, $lot);
         }
-        $kin = p2f($kin);
+        $kin = k2n($kin);
         // `self::fake('foo/bar', ['key' => 'value'])`
         if ($lot) {
             // `self::fake(['key' => 'value'])`
@@ -35,7 +35,7 @@ class Layout extends Proxy {
             return null;
         }
         if (isset($status) && !headers_sent()) {
-            status($status);
+            _status($status);
         }
         if (is_callable($value)) {
             return call_user_func($value, $view, $lot, $status);
@@ -50,7 +50,7 @@ class Layout extends Proxy {
             ]);
             return (static function ($lot) {
                 ob_start();
-                extract(lot($lot), EXTR_SKIP);
+                extract(_top($lot), EXTR_SKIP);
                 require $layout->path;
                 return ob_get_clean();
             })($lot);
@@ -71,7 +71,7 @@ class Layout extends Proxy {
             return false;
         }
         $c = static::class;
-        foreach (step(strtr($view, D, '/'), '/') as $k) {
+        foreach (_step(strtr($view, D, '/'), '/') as $k) {
             if (is_callable($r = self::$views[$c][1][$k] ?? 0) && !isset(self::$views[$c][0][$k])) {
                 return $r;
             }
@@ -90,10 +90,10 @@ class Layout extends Proxy {
             $view = strtr($view, D, '/');
             // Added by the `Layout::set()`
             if (isset(self::$views[$c][1][$view]) && is_string(self::$views[$c][1][$view]) && !isset(self::$views[$c][0][$view])) {
-                return exist(self::$views[$c][1][$view], 1) ?: null;
+                return _exist(self::$views[$c][1][$view], 1) ?: null;
             }
             // Guessing…
-            $views = array_unique(array_values(step($view, '/')));
+            $views = array_unique(array_values(_step($view, '/')));
         } else {
             $views = (array) $view;
         }
@@ -101,12 +101,12 @@ class Layout extends Proxy {
         // layout(s) based on certain condition(s). User(s) can install multiple layout(s) in the `.\boot\y` folder and
         // name their `index.php` as `.index.php` so that it won’t be recognized as the active layout. Then, a state
         // value can determine which in-active layout should be recognized as the active layout.
-        if (!is_string($use = State::get('x.layout.use')) || "" === ($use = basename($use)) || '.' === $use || '..' === $use) {
+        if (!is_string($use = state('x.layout.use')) || "" === ($use = basename($use)) || '.' === $use || '..' === $use) {
             $use = "";
         }
         if ("" !== $use) {
             foreach ($views as $view) {
-                if (is_string($view) && ($file = exist($path . D . $use . D . $view . '.phtml', 1))) {
+                if (is_string($view) && ($file = _exist($path . D . $use . D . $view . '.phtml', 1))) {
                     return $file;
                 }
             }
@@ -114,7 +114,7 @@ class Layout extends Proxy {
         // Iterate over the `.\boot\y\*` folder to find “active” layout(s)
         foreach (glob($path . D . '*' . D . 'index.php', GLOB_NOESCAPE | GLOB_NOSORT) as $v) {
             foreach ($views as $view) {
-                if (is_string($view) && ($file = exist(dirname($v) . D . $view . '.phtml', 1))) {
+                if (is_string($view) && ($file = _exist(dirname($v) . D . $view . '.phtml', 1))) {
                     return $file;
                 }
             }
